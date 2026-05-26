@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>To My Bunny 💌</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #f2f2f7;
+    --bubble-received: #e8e8e8;
+    --bubble-sent: #1d82fb;
+    --text-received: #000;
+    --text-sent: #fff;
+    --header-bg: rgba(242,242,247,0.92);
+    --header-border: rgba(0,0,0,0.12);
+    --input-bg: #fff;
+    --input-border: #c7c7cc;
+    --section-color: #8e8e93;
+    --dot-color: #8e8e93;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── iPhone shell ── */
+  .phone {
+    width: 393px;
+    height: 852px;
+    max-height: 100vh;
+    background: var(--bg);
+    border-radius: 48px;
+    box-shadow:
+      0 0 0 1px rgba(0,0,0,.15),
+      0 0 0 10px #1c1c1e,
+      0 0 0 11px #3a3a3c,
+      0 0 0 14px #1c1c1e,
+      0 8px 60px rgba(0,0,0,.55);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Dynamic island */
+  .island {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 34px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 100;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 58px 16px 10px;
+    background: var(--header-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 0.5px solid var(--header-border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    color: #1d82fb;
+    font-size: 17px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .back-btn svg { width: 12px; height: 20px; }
+
+  .header-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff9f0a, #ff6b6b);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .avatar-online {
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+    width: 10px;
+    height: 10px;
+    background: #34c759;
+    border-radius: 50%;
+    border: 2px solid var(--header-bg);
+  }
+
+  .header-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #000;
+    line-height: 1;
+  }
+
+  .header-status {
+    font-size: 11px;
+    color: #8e8e93;
+    line-height: 1;
+  }
+
+  .video-btn {
+    color: #1d82fb;
+    font-size: 22px;
+  }
+
+  /* ── Messages ── */
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px 0 16px;
+    scroll-behavior: smooth;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .messages::-webkit-scrollbar { display: none; }
+
+  /* Section label (date/chapter) */
+  .section-label {
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--section-color);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 18px 0 6px;
+    padding: 0 24px;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .section-label.visible { opacity: 1; transform: none; }
+
+  /* Row wrapper */
+  .msg-row {
+    display: flex;
+    align-items: flex-end;
+    padding: 1px 8px 1px 12px;
+    gap: 6px;
+  }
+  .msg-row.right {
+    flex-direction: row-reverse;
+    padding: 1px 12px 1px 8px;
+  }
+
+  /* Avatar in row */
+  .row-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff9f0a, #ff6b6b);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    flex-shrink: 0;
+    align-self: flex-end;
+  }
+  .row-avatar.hidden { visibility: hidden; }
+
+  /* Bubble */
+  .bubble {
+    max-width: 72%;
+    padding: 9px 14px;
+    border-radius: 18px;
+    font-size: 16px;
+    line-height: 1.4;
+    word-break: break-word;
+    position: relative;
+    opacity: 0;
+    transform: scale(0.7) translateY(10px);
+    transform-origin: bottom left;
+  }
+  .bubble.right { transform-origin: bottom right; }
+
+  .bubble.visible {
+    animation: bubblePop .35s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+  .bubble.right.visible {
+    animation: bubblePopRight .35s cubic-bezier(.34,1.56,.64,1) forwards;
+  }
+
+  @keyframes bubblePop {
+    0%   { opacity:0; transform: scale(0.7) translateY(10px); }
+    60%  { opacity:1; }
+    100% { opacity:1; transform: scale(1) translateY(0); }
+  }
+  @keyframes bubblePopRight {
+    0%   { opacity:0; transform: scale(0.7) translateY(10px); }
+    60%  { opacity:1; }
+    100% { opacity:1; transform: scale(1) translateY(0); }
+  }
+
+  /* Received bubble (grey, left) */
+  .bubble.received {
+    background: var(--bubble-received);
+    color: var(--text-received);
+    border-bottom-left-radius: 4px;
+  }
+
+  /* Sent bubble (blue, right) */
+  .bubble.sent {
+    background: var(--bubble-sent);
+    color: var(--text-sent);
+    border-bottom-right-radius: 4px;
+  }
+
+  /* Emoji-only big */
+  .bubble.emoji-only {
+    background: transparent !important;
+    font-size: 36px;
+    padding: 4px 8px;
+    line-height: 1.2;
+  }
+
+  /* Timestamp */
+  .timestamp {
+    text-align: center;
+    font-size: 11px;
+    color: #8e8e93;
+    margin: 12px 0 4px;
+    opacity: 0;
+    transition: opacity .4s ease;
+  }
+  .timestamp.visible { opacity: 1; }
+
+  /* Delivered / read receipt */
+  .receipt {
+    text-align: right;
+    font-size: 11px;
+    color: #8e8e93;
+    padding-right: 14px;
+    margin-top: -2px;
+    margin-bottom: 2px;
+    opacity: 0;
+    transition: opacity .5s ease .3s;
+  }
+  .receipt.visible { opacity: 1; }
+
+  /* ── Typing indicator ── */
+  .typing-row {
+    display: flex;
+    align-items: flex-end;
+    padding: 4px 8px 4px 12px;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity .25s ease;
+  }
+  .typing-row.visible { opacity: 1; }
+
+  .typing-bubble {
+    background: var(--bubble-received);
+    border-radius: 18px;
+    border-bottom-left-radius: 4px;
+    padding: 12px 16px;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    background: var(--dot-color);
+    border-radius: 50%;
+    animation: bounce 1.2s ease-in-out infinite;
+  }
+  .dot:nth-child(1) { animation-delay: 0s; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: .4; }
+    30%            { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* ── Input bar ── */
+  .input-bar {
+    padding: 8px 12px 28px;
+    background: var(--header-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 0.5px solid var(--header-border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .input-plus {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #c7c7cc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    font-size: 20px;
+    color: #fff;
+    font-weight: 300;
+  }
+
+  .input-field {
+    flex: 1;
+    border: 1px solid var(--input-border);
+    border-radius: 20px;
+    padding: 8px 36px 8px 14px;
+    font-size: 16px;
+    font-family: inherit;
+    background: var(--input-bg);
+    outline: none;
+    color: #000;
+    position: relative;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    user-select: none;
+    cursor: default;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .input-field span {
+    display: inline-block;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 18px;
+    background: #1d82fb;
+    margin-left: 1px;
+    vertical-align: middle;
+    animation: blink .9s step-end infinite;
+    opacity: 0;
+    transition: opacity .1s;
+  }
+  .cursor.active { opacity: 1; }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .send-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #1d82fb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transform: scale(0);
+    transition: transform .2s cubic-bezier(.34,1.56,.64,1);
+  }
+  .send-btn.visible { transform: scale(1); }
+  .send-btn svg { width: 16px; height: 16px; fill: #fff; }
+
+  /* Start button overlay */
+  .start-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    z-index: 50;
+    border-radius: 48px;
+    transition: opacity .5s ease;
+  }
+  .start-overlay.hidden { opacity: 0; pointer-events: none; }
+
+  .start-emoji { font-size: 56px; }
+
+  .start-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.3px;
+  }
+
+  .start-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,.7);
+    text-align: center;
+    max-width: 220px;
+    line-height: 1.5;
+  }
+
+  .start-btn {
+    margin-top: 8px;
+    background: #1d82fb;
+    color: #fff;
+    border: none;
+    border-radius: 22px;
+    padding: 13px 36px;
+    font-size: 17px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 24px rgba(29,130,251,.5);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .start-btn:active {
+    transform: scale(.96);
+    box-shadow: 0 2px 10px rgba(29,130,251,.4);
+  }
+
+  /* Responsive: on small screens, remove phone shell */
+  @media (max-height: 870px), (max-width: 420px) {
+    body { align-items: stretch; justify-content: stretch; background: var(--bg); }
+    .phone {
+      width: 100%;
+      height: 100vh;
+      max-height: 100vh;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .island { display: none; }
+    .header { padding-top: 14px; }
+    .start-overlay { border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <!-- Dynamic Island -->
+  <div class="island"></div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="back-btn">
+      <svg viewBox="0 0 12 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 2L2 10L10 18" stroke="#1d82fb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span style="font-size:17px;color:#1d82fb">3</span>
+    </div>
+
+    <div class="header-center">
+      <div class="avatar">
+        🐰
+        <div class="avatar-online"></div>
+      </div>
+      <div class="header-name">Bunny ❤️</div>
+      <div class="header-status">iMessage</div>
+    </div>
+
+    <div class="video-btn">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" stroke="#1d82fb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Messages area -->
+  <div class="messages" id="messages"></div>
+
+  <!-- Typing indicator -->
+  <div class="typing-row" id="typingRow">
+    <div class="row-avatar">🐧</div>
+    <div class="typing-bubble">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <!-- Input bar -->
+  <div class="input-bar">
+    <div class="input-plus">+</div>
+    <div class="input-field" id="inputField">
+      <span id="inputText"></span><span class="cursor" id="cursor"></span>
+    </div>
+    <div class="send-btn" id="sendBtn">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </div>
+  </div>
+
+  <!-- Start overlay -->
+  <div class="start-overlay" id="overlay">
+    <div class="start-emoji">💌</div>
+    <div class="start-title">To My Bunny</div>
+    <div class="start-sub">A letter from the heart... still beating hehehehe</div>
+    <button class="start-btn" id="startBtn">Read It 🐧</button>
+  </div>
+</div>
+
+<script>
+// ─── Message data ───────────────────────────────────────────────────────────
+const MESSAGES = [
+  { type: 'time', text: 'Today' },
+  { type: 'msg', text: 'To My Bunny 💌' },
+  { type: 'msg', text: 'A Letter From the Heart... still beating hehehehe 🤭' },
+
+  { type: 'section', text: 'What Happened' },
+  { type: 'msg', text: 'Last Tuesday, I suffered a mini heart attack and went to sleep — my body finally gave out on me.' },
+  { type: 'msg', text: 'I had been pushing myself way too hard for too long, ignoring every warning sign my body was sending.' },
+  { type: 'msg', text: 'I passed out and was unconscious from that Tuesday all the way until yesterday — I lost days I can never get back.' },
+  { type: 'msg', text: 'When I woke up, the first thing I felt was the emptiness of realising you were not here beside me.' },
+  { type: 'msg', text: 'Nobody told you what had happened — not because they didn\'t care, but because I had kept my deteriorating health completely hidden from everyone, including you.' },
+  { type: 'msg', text: 'You only found out yesterday, and I know that must have been a shock and a pain I should never have put you through.' },
+  { type: 'msg', text: 'And I know you hate me for it.' },
+  { type: 'msg', text: 'I know you are mad' },
+  { type: 'msg', text: 'I know you wanna strangle me hehehehe 🤣🤣' },
+  { type: 'msg', text: '🤧' },
+
+  { type: 'section', text: 'Why I Never Told You' },
+  { type: 'msg', text: 'You had been telling me — gently, lovingly, repeatedly — to rest and take care of myself.' },
+  { type: 'msg', text: 'I heard you every single time, and every single time I chose to ignore your words.' },
+  { type: 'msg', text: 'I never told you I was feeling unwell. I kept it all inside, thinking I could push through it alone.' },
+  { type: 'msg', text: '🤧🤧😥' },
+  { type: 'msg', text: 'I let my pride and my stubbornness silence me when I should have been honest with you.' },
+  { type: 'msg', text: 'The one person who deserved to know the most was the last to find out — and that is entirely my fault.' },
+
+  { type: 'section', text: 'How I Let You Down' },
+  { type: 'msg', text: 'I used your absence as an opportunity to abandon that promise we made entirely.' },
+  { type: 'msg', text: 'Because you were not physically here to see it, I thought I could get away with not resting — and I was wrong.' },
+  { type: 'msg', text: 'I took advantage of the distance between us. I took advantage of the fact that your eyes were not on me.' },
+  { type: 'msg', text: 'Most painfully, I took advantage of your trust — and that is the part that hurts me the most to admit.' },
+  { type: 'msg', text: 'You trusted me to honour what we agreed on, and I failed you in the most avoidable way possible.' },
+  { type: 'msg', text: 'This is not something I say lightly. I genuinely let you down, and I am deeply ashamed of that.' },
+
+  { type: 'section', text: 'I Dreamt of You' },
+  { type: 'msg', text: 'While I was out, I dreamt of you — your face, your voice, your warmth hehehe fool.' },
+  { type: 'msg', text: 'In the dream, you were right there next to me.' },
+  { type: 'msg', text: 'You were laughing, and everything felt safe and whole the way it only does when you are near.' },
+  { type: 'msg', text: 'There was no distance, no ocean between us — just you and me, the way things should be.' },
+  { type: 'msg', text: 'It felt so real that when I woke up, my first instinct was to reach for you.' },
+  { type: 'msg', text: 'And then it hit me — you were not there. You are in the US, and I am here, alone with the consequences of my own choices 🤧🤧.' },
+  { type: 'msg', text: 'Waking up without you, especially after dreaming so vividly of you, was one of the loneliest feelings I have ever known.' },
+  { type: 'msg', text: 'That moment made me realise just how much I miss you, and just how much I have been taking your absence for granted.' },
+
+  { type: 'section', text: 'How Much I Miss You' },
+  { type: 'msg', text: 'I think part of me buried the missing so I could keep functioning — but my body and my heart had other plans.' },
+  { type: 'msg', text: 'I miss the way you check on me, the way you remind me to eat, to sleep, to breathe.' },
+  { type: 'msg', text: 'I miss having someone who sees me — really sees me — and cares enough to push back when I am not okay.' },
+  { type: 'msg', text: 'Your voice telling me to rest was not nagging. It was love. And I was too foolish to receive it properly even if it was loud and clear on the phone.' },
+  { type: 'msg', text: 'You have been thousands of miles away and still trying to take care of me. I was right here and could not even take care of myself.' },
+
+  { type: 'section', text: 'My Apology to You' },
+  { type: 'msg', text: 'Bunny, I am sorry. Truly and deeply sorry.' },
+  { type: 'msg', text: 'I am sorry for not listening when you told me to rest.' },
+  { type: 'msg', text: 'I am sorry for hiding my health from you and making you the last to know.' },
+  { type: 'msg', text: 'I am sorry for taking advantage of your absence and your trust.' },
+  { type: 'msg', text: 'I am sorry for breaking the agreement we made and thinking I could handle everything on my own.' },
+  { type: 'msg', text: 'I am sorry for the shock and the worry this must have caused you when you finally found out.' },
+  { type: 'msg', text: 'I am sorry for the moments of fear you must have felt, hearing this news from a distance with no way to be here.' },
+  { type: 'msg', text: 'I am sorry for making you love someone who was not taking good enough care of himself.' },
+
+  { type: 'section', text: 'What I Promise You Going Forward' },
+  { type: 'msg', text: 'I will not do this again. That is not a casual statement — it is a commitment I am making to you and to myself.' },
+  { type: 'msg', text: 'I will rest. Properly. Without needing to nearly lose my life to remember why it matters.' },
+  { type: 'msg', text: 'I will be honest with you when I am not feeling well, no matter how much I want to seem strong.' },
+  { type: 'msg', text: 'I will honour our agreement — not just when you are watching, but especially when you are not.' },
+  { type: 'msg', text: 'I will stop using your distance as permission to neglect myself.' },
+  { type: 'msg', text: 'I will remember that taking care of myself is also a way of taking care of us.' },
+  { type: 'msg', text: 'And I will never again let you be the last to know when something is wrong with me.' },
+
+  { type: 'time', text: 'With all the love left in this recovering heart' },
+  { type: 'msg', text: 'With all the love I have left in this recovering heart of mine,' },
+  { type: 'msg', text: 'Yours always,' },
+  { type: 'msg', text: 'Your one and only Penguin ❤️', receipt: true },
+];
+
+// ─── Helpers ────────────────────────────────────────────────────────────────
+function isEmojiOnly(str) {
+  const clean = str.replace(/[\u200d\ufe0f]/g, '');
+  const emojiRe = /^(\p{Emoji_Presentation}|\p{Extended_Pictographic}|\s)+$/u;
+  return emojiRe.test(clean) && clean.trim().length > 0 && clean.trim().length <= 8;
+}
+
+function typingDelay(text) {
+  if (isEmojiOnly(text)) return 700;
+  const len = text.length;
+  return Math.min(Math.max(len * 22, 900), 3600);
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function scrollBottom() {
+  const m = document.getElementById('messages');
+  m.scrollTop = m.scrollHeight;
+}
+
+// ─── DOM builders ────────────────────────────────────────────────────────────
+function addTimestamp(text) {
+  const el = document.createElement('div');
+  el.className = 'timestamp';
+  el.textContent = text;
+  document.getElementById('messages').appendChild(el);
+  requestAnimationFrame(() => el.classList.add('visible'));
+  return el;
+}
+
+function addSectionLabel(text) {
+  const el = document.createElement('div');
+  el.className = 'section-label';
+  el.textContent = `— ${text} —`;
+  document.getElementById('messages').appendChild(el);
+  requestAnimationFrame(() => el.classList.add('visible'));
+  return el;
+}
+
+function addBubble(text, showAvatar = true, receipt = false) {
+  const row = document.createElement('div');
+  row.className = 'msg-row right';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble sent right' + (isEmojiOnly(text) ? ' emoji-only' : '');
+  bubble.textContent = text;
+
+  row.appendChild(bubble);
+  document.getElementById('messages').appendChild(row);
+
+  // pop in
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => bubble.classList.add('visible'));
+  });
+
+  if (receipt) {
+    const r = document.createElement('div');
+    r.className = 'receipt';
+    r.style.textAlign = 'right';
+    r.textContent = 'Delivered';
+    document.getElementById('messages').appendChild(r);
+    setTimeout(() => r.classList.add('visible'), 400);
+  }
+
+  return bubble;
+}
+
+// ─── Input box typing simulation ─────────────────────────────────────────────
+const inputText = document.getElementById('inputText');
+const cursor    = document.getElementById('cursor');
+const sendBtn   = document.getElementById('sendBtn');
+
+async function typeIntoInput(text) {
+  cursor.classList.add('active');
+  sendBtn.classList.remove('visible');
+  inputText.textContent = '';
+
+  // emoji-only: just place instantly
+  if (isEmojiOnly(text)) {
+    inputText.textContent = text;
+    sendBtn.classList.add('visible');
+    await sleep(400);
+    return;
+  }
+
+  const delay = Math.min(Math.max(typingDelay(text) / text.length, 18), 60);
+  for (let i = 0; i < text.length; i++) {
+    inputText.textContent = text.slice(0, i + 1);
+    // show send button once some text typed
+    if (i === 2) sendBtn.classList.add('visible');
+    await sleep(delay + (Math.random() - 0.5) * 10);
+  }
+  await sleep(120);
+}
+
+async function sendFromInput() {
+  sendBtn.classList.remove('visible');
+  cursor.classList.remove('active');
+  inputText.textContent = '';
+}
+
+// ─── Main sequence ────────────────────────────────────────────────────────────
+const typingRow = document.getElementById('typingRow');
+
+async function showTyping(ms) {
+  typingRow.classList.add('visible');
+  scrollBottom();
+  await sleep(ms);
+  typingRow.classList.remove('visible');
+  await sleep(100);
+}
+
+async function runSequence() {
+  let prevWasMsg = false;
+
+  for (let i = 0; i < MESSAGES.length; i++) {
+    const item = MESSAGES[i];
+
+    if (item.type === 'time') {
+      addTimestamp(item.text);
+      scrollBottom();
+      await sleep(300);
+      prevWasMsg = false;
+      continue;
+    }
+
+    if (item.type === 'section') {
+      await sleep(600);
+      addSectionLabel(item.text);
+      scrollBottom();
+      await sleep(800);
+      prevWasMsg = false;
+      continue;
+    }
+
+    if (item.type === 'msg') {
+      const td = typingDelay(item.text);
+
+      // Show typing in both the indicator AND the input box
+      const isEmoji = isEmojiOnly(item.text);
+
+      // Typing indicator for short time, then switch to input typing
+      typingRow.classList.add('visible');
+      scrollBottom();
+      await sleep(isEmoji ? 400 : Math.min(td * 0.35, 1200));
+      typingRow.classList.remove('visible');
+      await sleep(80);
+
+      // Type into input box
+      await typeIntoInput(item.text);
+
+      // "Send" it
+      await sendFromInput();
+
+      // Show next message avatar only if next msg is different item or section
+      const nextItem = MESSAGES[i + 1];
+      const showAv = !nextItem || nextItem.type !== 'msg';
+
+      addBubble(item.text, showAv, item.receipt || false);
+      scrollBottom();
+
+      // Gap between messages
+      const gap = isEmoji ? 450 :
+                  item.text.length < 30 ? 500 :
+                  item.text.length < 80 ? 700 : 900;
+      await sleep(gap);
+      prevWasMsg = true;
+    }
+  }
+
+  // Final state
+  cursor.classList.remove('active');
+}
+
+// ─── Start button ─────────────────────────────────────────────────────────────
+document.getElementById('startBtn').addEventListener('click', () => {
+  const overlay = document.getElementById('overlay');
+  overlay.classList.add('hidden');
+  setTimeout(() => { overlay.remove(); }, 500);
+  setTimeout(runSequence, 600);
+});
+</script>
+</body>
+</html>
